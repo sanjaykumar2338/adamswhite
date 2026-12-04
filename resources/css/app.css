@@ -43,6 +43,9 @@ h1, h2, h3 { font-family: "Plus Jakarta Sans", Inter, ui-sans-serif, system-ui, 
 .premium-input { margin-top: .5rem; display: block; min-height: 46px; width: 100%; border-radius: 10px; border-color: rgb(203 213 225); padding: .65rem 1rem; font-size: .875rem; font-weight: 500; color: var(--brand-navy); }
 .premium-input:hover { border-color: rgb(148 163 184); }
 .premium-input:focus { border-color: var(--brand-gold-light); --tw-ring-color: rgb(230 200 122 / .38); }
+.tutorial-file-input { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tutorial-file-input::file-selector-button { margin-right: .75rem; border: 0; border-radius: .6rem; background: var(--brand-gold-gradient); padding: .6rem 1rem; color: var(--brand-navy); font-weight: 800; cursor: pointer; }
+.tutorial-file-input::file-selector-button:hover { filter: brightness(1.05); }
 .scrollbar-hidden { scrollbar-width: none; -ms-overflow-style: none; }
 .scrollbar-hidden::-webkit-scrollbar { display: none; }
 .customer-card { border: 1px solid var(--brand-border); border-radius: 16px; background: white; padding: 20px; }

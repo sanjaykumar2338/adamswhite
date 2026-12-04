@@ -83,7 +83,7 @@ function VideoUpload({ locale, media, hasUpload, limit, t }) {
         <p className="mt-3 text-xs font-semibold text-slate-500">{preview ? t('tutorial_video.selected_preview') : media.videoUrl ? t('tutorial_video.current_preview') : t('tutorial_video.fallback')}</p>
         <form onSubmit={submit} className="mt-5">
             <label htmlFor={`video-${locale}`} className="block text-sm font-bold text-[#0B132B]">{t('tutorial_video.choose')}</label>
-            <input ref={input} id={`video-${locale}`} type="file" accept="video/mp4,.mp4" onChange={select} className="premium-input mt-2 w-full text-sm" />
+            <input ref={input} id={`video-${locale}`} type="file" accept="video/mp4,.mp4" onChange={select} className="premium-input tutorial-file-input mt-2 w-full text-sm" />
             {(clientError || form.errors.video) && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{clientError || form.errors.video}</p>}
             {form.progress && <div className="mt-4" role="status"><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#C8A545]" style={{ width: `${form.progress.percentage}%` }} /></div><p className="mt-1 text-xs font-bold text-slate-600">{t('tutorial_video.progress', { percent: form.progress.percentage })}</p></div>}
             <button type="submit" disabled={!form.data.video || form.processing || !!clientError || limit < 1} className="gold-button mt-5 rounded-xl px-6 py-3 text-sm font-black disabled:opacity-50">{form.processing ? t('tutorial_video.uploading') : media.videoUrl ? t('tutorial_video.replace') : t('tutorial_video.upload')}</button>
