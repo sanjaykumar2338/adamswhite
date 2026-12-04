@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\SystemSetting;
 use App\Support\TutorialMedia;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -51,6 +52,10 @@ class TutorialMediaTest extends TestCase
             $this->assertStringEndsWith('/videos/tutorial-fr-poster.jpg', $french['posterUrl']);
             $this->assertSame('file', $english['videoType']);
             $this->assertSame('file', $french['videoType']);
+
+            SystemSetting::updateOrCreate(['key' => 'tutorial_video_en_fallback_suppressed'], ['value' => '1']);
+            $this->assertNull((new TutorialMedia)->forLocale('en')['videoUrl']);
+            $this->assertStringEndsWith('/videos/tutorial-fr.mp4', (new TutorialMedia)->forLocale('fr')['videoUrl']);
         } finally {
             $this->app->usePublicPath($originalPublicPath);
             unlink($temporaryPublicPath.'/videos/tutorial-en.mp4');

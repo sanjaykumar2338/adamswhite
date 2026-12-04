@@ -85,6 +85,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
         Route::get('/tutorial-videos', [AdminTutorialVideoController::class, 'index'])->name('tutorial-videos.index');
         Route::post('/tutorial-videos/{locale}', [AdminTutorialVideoController::class, 'store'])->middleware('throttle:6,1')->name('tutorial-videos.store');
+        Route::delete('/tutorial-videos/{locale}', [AdminTutorialVideoController::class, 'destroy'])->middleware('throttle:6,1')->name('tutorial-videos.destroy');
         Route::get('/deletion-requests', [AdminDeletionRequestController::class, 'index'])->name('deletion-requests.index');
         Route::patch('/deletion-requests/{deletionRequest}', [AdminDeletionRequestController::class, 'update'])->name('deletion-requests.update');
     });

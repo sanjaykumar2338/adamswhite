@@ -13,10 +13,15 @@ class TutorialMedia
     public function forLocale(string $locale): array
     {
         $locale = $locale === 'fr' ? 'fr' : 'en';
-        $stored = SystemSetting::valueFor("tutorial_video_{$locale}");
-        if (is_string($stored) && preg_match('#^tutorials/(en|fr)/[a-f0-9]{32}\.mp4$#', $stored) && Storage::disk('public')->exists($stored)) {
+        $stored = $this->uploadedPath($locale);
+        if ($stored !== null) {
             return ['videoUrl' => Storage::disk('public')->url($stored), 'videoType' => 'file', 'posterUrl' => null];
         }
+
+        if (SystemSetting::valueFor("tutorial_video_{$locale}_fallback_suppressed") === '1') {
+            return ['videoUrl' => null, 'videoType' => null, 'posterUrl' => null];
+        }
+
         $video = "videos/tutorial-{$locale}.mp4";
         $poster = "videos/tutorial-{$locale}-poster.jpg";
 
@@ -40,5 +45,20 @@ class TutorialMedia
                 : null,
             'posterUrl' => null,
         ];
+    }
+
+    public function uploadedPath(string $locale): ?string
+    {
+        if (! in_array($locale, ['en', 'fr'], true)) {
+            return null;
+        }
+
+        $stored = SystemSetting::valueFor("tutorial_video_{$locale}");
+
+        return is_string($stored)
+            && preg_match("#^tutorials/{$locale}/[a-f0-9]{32}\\.mp4$#", $stored)
+            && Storage::disk('public')->exists($stored)
+                ? $stored
+                : null;
     }
 }

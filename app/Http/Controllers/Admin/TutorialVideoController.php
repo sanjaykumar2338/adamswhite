@@ -8,6 +8,7 @@ use App\Services\AdminAudit;
 use App\Support\TutorialMedia;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
@@ -23,6 +24,7 @@ class TutorialVideoController extends Controller
 
         return Inertia::render('Admin/TutorialVideos', [
             'videos' => ['en' => $media->forLocale('en'), 'fr' => $media->forLocale('fr')],
+            'uploaded' => ['en' => $media->uploadedPath('en') !== null, 'fr' => $media->uploadedPath('fr') !== null],
             'maxUploadMb' => 512,
             'serverUploadMb' => min($this->iniMb('upload_max_filesize'), $this->iniMb('post_max_size')),
             'freeStorageMb' => $free === false ? null : (int) floor($free / 1048576),
@@ -57,7 +59,10 @@ class TutorialVideoController extends Controller
         $key = "tutorial_video_{$locale}";
         $old = SystemSetting::valueFor($key);
         try {
-            SystemSetting::updateOrCreate(['key' => $key], ['value' => $path]);
+            DB::transaction(function () use ($key, $path, $locale): void {
+                SystemSetting::updateOrCreate(['key' => $key], ['value' => $path]);
+                SystemSetting::whereKey("tutorial_video_{$locale}_fallback_suppressed")->delete();
+            });
         } catch (\Throwable $exception) {
             Storage::disk('public')->delete($path);
             throw $exception;
@@ -69,6 +74,42 @@ class TutorialVideoController extends Controller
         app(AdminAudit::class)->record($request, 'tutorial.video_uploaded', null, ['locale' => $locale]);
 
         return back()->with('success', __('ui.tutorial_video.uploaded'));
+    }
+
+    public function destroy(Request $request, TutorialMedia $media, string $locale): RedirectResponse
+    {
+        abort_unless(in_array($locale, ['en', 'fr'], true), 404);
+
+        $path = $media->uploadedPath($locale);
+        if ($path === null) {
+            return back()->with('error', __('ui.tutorial_video.nothing_to_remove'));
+        }
+
+        try {
+            DB::transaction(function () use ($locale, $path): void {
+                $setting = SystemSetting::whereKey("tutorial_video_{$locale}")->lockForUpdate()->first();
+                if ($setting?->value !== $path) {
+                    throw new \RuntimeException('Tutorial video changed during removal.');
+                }
+
+                SystemSetting::updateOrCreate(
+                    ['key' => "tutorial_video_{$locale}_fallback_suppressed"],
+                    ['value' => '1'],
+                );
+                if (! Storage::disk('public')->delete($path)) {
+                    throw new \RuntimeException('Tutorial video file could not be deleted.');
+                }
+                $setting->delete();
+            });
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return back()->with('error', __('ui.tutorial_video.remove_failed'));
+        }
+
+        app(AdminAudit::class)->record($request, 'tutorial.video_removed', null, ['locale' => $locale]);
+
+        return back()->with('success', __('ui.tutorial_video.removed'));
     }
 
     private function iniMb(string $key): int

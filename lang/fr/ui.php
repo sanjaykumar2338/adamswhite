@@ -16,6 +16,9 @@ return [
         'no_space' => 'L’espace de stockage du serveur est insuffisant. La vidéo actuelle a été conservée.',
         'store_failed' => 'La vidéo n’a pas pu être enregistrée. La vidéo actuelle a été conservée.',
         'uploaded' => 'La vidéo tutorielle a été téléversée.',
+        'removed' => 'La vidéo tutorielle a été supprimée. Les clients verront le message d’attente.',
+        'nothing_to_remove' => 'Aucune vidéo téléversée ne peut être supprimée.',
+        'remove_failed' => 'La vidéo n’a pas pu être supprimée. Veuillez réessayer.',
     ],
     'flash' => [
         'product_activated' => 'Produit activé avec succès.',

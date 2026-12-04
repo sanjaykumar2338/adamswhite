@@ -16,6 +16,9 @@ return [
         'no_space' => 'There is not enough server storage for this video. The current video was kept.',
         'store_failed' => 'The upload could not be saved. The current video was kept.',
         'uploaded' => 'Tutorial video uploaded successfully.',
+        'removed' => 'Tutorial video removed. Customers will see the setup placeholder.',
+        'nothing_to_remove' => 'There is no uploaded video to remove.',
+        'remove_failed' => 'The video could not be removed. Please try again.',
     ],
     'flash' => [
         'product_activated' => 'Product activated successfully.',
