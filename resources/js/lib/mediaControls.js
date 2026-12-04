@@ -9,3 +9,8 @@ export function pauseAndReset(player) {
     }
     player.load();
 }
+
+export function stopTutorialMedia(player, embed) {
+    pauseAndReset(player);
+    if (embed) embed.src = 'about:blank';
+}

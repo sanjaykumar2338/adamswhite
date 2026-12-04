@@ -2,14 +2,15 @@ import ApplicationLogo from '@/Components/ApplicationLogo';
 import LanguageSwitcher from '@/Components/LanguageSwitcher';
 import PublicFooter from '@/Components/PublicFooter';
 import { useTranslation } from '@/i18n';
-import { pauseAndReset } from '@/lib/mediaControls';
+import { pauseAndReset, stopTutorialMedia } from '@/lib/mediaControls';
 import { Head, Link } from '@inertiajs/react';
 import { forwardRef, useCallback, useEffect, useRef } from 'react';
 
 export default function Tutorial({ product, continueUrl, videoUrl, videoType, posterUrl }) {
     const { locale, t } = useTranslation();
     const videoRef = useRef(null);
-    const resetVideo = useCallback(() => pauseAndReset(videoRef.current), []);
+    const embedRef = useRef(null);
+    const resetVideo = useCallback(() => stopTutorialMedia(videoRef.current, embedRef.current), []);
     const steps = [
         ['account', 'account_text'],
         ['destination', 'destination_text'],
@@ -43,7 +44,7 @@ export default function Tutorial({ product, continueUrl, videoUrl, videoType, po
                     <div className="aspect-video overflow-hidden rounded-2xl border border-slate-200 bg-[#0B1120] shadow-xl shadow-slate-200/70">
                         {videoUrl ? videoType === 'file'
                             ? <TutorialVideo key={`${locale}:${videoUrl}`} ref={videoRef} src={videoUrl} poster={posterUrl} fallback={t('tutorial.video_fallback')} />
-                            : <iframe key={`${locale}:${videoUrl}`} className="h-full w-full" src={videoUrl} title={t('tutorial.video_title')} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
+                            : <iframe key={`${locale}:${videoUrl}`} ref={embedRef} className="h-full w-full" src={videoUrl} title={t('tutorial.video_title')} allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowFullScreen />
                             : <div className="flex h-full flex-col items-center justify-center px-8 text-center text-white"><VideoIcon /><p className="mt-4 text-lg font-black">{t('tutorial.video_placeholder')}</p><p className="mt-2 max-w-md text-sm leading-6 text-slate-400">{t('tutorial.video_placeholder_help')}</p></div>}
                     </div>
                 </div>

@@ -11,6 +11,7 @@ Do not upload or deploy until every item below is confirmed.
 - [ ] **cPanel → Select PHP Version / PHP Tweaks:** select 64-bit PHP 8.2–8.4. PHP 8.2.4 is the locally tested version.
 - [ ] Enable `ctype`, `curl`, `dom`, `fileinfo`, `filter`, `gd`, `hash`, `iconv`, `json`, `libxml`, `mbstring`, `openssl`, `pcre`, `pdo`, `pdo_mysql`, `phar`, `session`, `simplexml`, `tokenizer`, `xml`, `xmlreader`, `xmlwriter`, `zip`, and `zlib`.
 - [ ] Set `memory_limit` to at least `256M`; `512M` is recommended for the 31,500-row XLSX import. Set `max_execution_time` to at least `300` for web diagnostics, although the import will run through CLI.
+- [ ] Check `upload_max_filesize` and `post_max_size` in the domain's PHP settings. Set both above 512 MB for full-size tutorial uploads. Check the account's free disk quota in cPanel **Statistics / Disk Usage** before uploading videos.
 - [ ] **cPanel → Manage Shell:** enable SSH. Record the server hostname and confirm port `21098` for Namecheap Shared Hosting.
 - [ ] In Terminal, record the CLI PHP command with `command -v php` and `php -v`; confirm it is the same PHP family selected for the staging domain.
 - [ ] Confirm Composer 2 with `composer --version`. If absent, install it in the account using Namecheap's documented per-user procedure.
@@ -110,12 +111,13 @@ chmod 600 .env
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan storage:link
 php artisan about
 ```
 
 These permissions keep application directories traversable and public assets readable by LiteSpeed while leaving `.well-known`, `cgi-bin`, inventory and `.env` under their existing owners and protections.
 
-No `storage:link` is required for the current release because there are no public uploads. Verify `/up`, `/?id=CODE_ID`, EN/FR switching, registration, email verification, login/logout, password recovery, one unclaimed tutorial redirect, activation, a subsequent Google Review `302`, scan charts, CSV export and admin authorization.
+Keep `storage/app/public` and the database persistent when extracting future releases. For a release-directory deployment, link `storage/app/public` to a shared directory outside the release before running `storage:link`; never replace that shared directory with the package contents. Confirm `public/storage` resolves to it. Verify `/up`, `/?id=CODE_ID`, EN/FR switching, registration, email verification, login/logout, password recovery, one unclaimed tutorial redirect, activation, a subsequent Google Review `302`, scan charts, CSV export and admin authorization. Then upload approved English and French MP4s in the admin panel and check playback and replacement from an unactivated product URL on desktop and mobile.
 
 The application currently has no scheduled tasks and no queued jobs. Do not create a cron entry or persistent queue worker for this release. If scheduling is introduced later, Namecheap Shared Hosting permits no interval shorter than five minutes and no more than five simultaneous cron jobs.
 

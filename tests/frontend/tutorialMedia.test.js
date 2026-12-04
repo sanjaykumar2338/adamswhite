@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { pauseAndReset } from '../../resources/js/lib/mediaControls.js';
+import { pauseAndReset, stopTutorialMedia } from '../../resources/js/lib/mediaControls.js';
 
 test('pauses and rewinds the previous tutorial before loading another source', () => {
     const calls = [];
@@ -19,4 +19,10 @@ test('pauses and rewinds the previous tutorial before loading another source', (
 
 test('does nothing when no tutorial video is mounted', () => {
     assert.doesNotThrow(() => pauseAndReset(null));
+});
+
+test('stops an embedded fallback immediately when switching languages', () => {
+    const embed = { src: 'https://media.example.com/tutorial' };
+    stopTutorialMedia(null, embed);
+    assert.equal(embed.src, 'about:blank');
 });
