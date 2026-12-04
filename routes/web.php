@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\ManagerController as AdminManagerController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\StatisticsController as AdminStatisticsController;
+use App\Http\Controllers\Admin\TutorialVideoController as AdminTutorialVideoController;
 use App\Http\Controllers\CircleController;
 use App\Http\Controllers\ConfigurationController;
 use App\Http\Controllers\CustomerStatisticsController;
@@ -82,6 +83,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::get('/help', HelpController::class)->name('help');
         Route::get('/settings', [AdminSettingsController::class, 'edit'])->name('settings.edit');
         Route::patch('/settings', [AdminSettingsController::class, 'update'])->name('settings.update');
+        Route::get('/tutorial-videos', [AdminTutorialVideoController::class, 'index'])->name('tutorial-videos.index');
+        Route::post('/tutorial-videos/{locale}', [AdminTutorialVideoController::class, 'store'])->middleware('throttle:6,1')->name('tutorial-videos.store');
         Route::get('/deletion-requests', [AdminDeletionRequestController::class, 'index'])->name('deletion-requests.index');
         Route::patch('/deletion-requests/{deletionRequest}', [AdminDeletionRequestController::class, 'update'])->name('deletion-requests.update');
     });

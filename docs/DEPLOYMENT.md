@@ -11,7 +11,7 @@
 3. Point the application document root at Laravel's `public` directory. Never expose `.env`, `vendor` internals, storage or the source workbook.
 4. Create `.env` from `.env.example` with `APP_ENV=production`, `APP_DEBUG=false`, the final HTTPS URL, MySQL credentials, `DB_ENGINE=InnoDB`, SMTP settings and secure session settings.
 5. Run `composer install --no-dev --optimize-autoloader`. The production Vite output in `public/build` is committed with each reviewed release, so Node and a manual frontend upload are not required on the server.
-6. Run `php artisan migrate --force`, then `php artisan config:cache`, `route:cache`, `view:cache` and `storage:link` if public uploads are introduced.
+6. Keep `storage/app/public` shared and writable across releases, preserving uploaded tutorial videos. Run `php artisan migrate --force`, then `php artisan config:cache`, `route:cache`, `view:cache` and `storage:link`.
 7. Validate and import the workbook from a private server path. Remove it from the host after the controlled import and backup.
 8. Do not add cron or a persistent queue worker for the current release. IPinfo country enrichment uses Laravel's post-response `deferred` connection and does not depend on a worker. If scheduling is added later, Namecheap Shared Hosting requires at least a five-minute interval. Confirm the account's PHP CLI path first.
 9. Smoke-test registration, verification, password reset, one unclaimed scan, one active redirect, customer/admin authorization and CSV export.
@@ -37,7 +37,7 @@ Official hosting references checked for this audit:
 1. Create `staging-app.shiftrix.io` in Namecheap with a separate database and document root pointing to `public/`. Do not change `shiftrix.io` DNS or Shopify.
 2. Deploy the reviewed commit, configure `APP_ENV=staging`, `APP_DEBUG=false`, the staging `APP_URL`, `SHIFTRIX_NFC_BASE_URL`, optional `SHIFTRIX_TUTORIAL_VIDEO_URL`, staging SMTP, a unique `APP_KEY`, `SESSION_SECURE_COOKIE=true`, and `SESSION_ENCRYPT=true`.
 
-Localized tutorial media is activated automatically only when the approved files are present in `public/videos`: `tutorial-en.mp4` and `tutorial-fr.mp4`. Optional, independent thumbnails use `tutorial-en-poster.jpg` and `tutorial-fr-poster.jpg`. Until the MP4 for the active language exists, the application keeps using `SHIFTRIX_TUTORIAL_VIDEO_URL` (or the existing empty-state message when that setting is blank). Do not add substitute language files or placeholder videos.
+The Super Admin may upload each approved MP4 through **Tutorial Videos** / **Vidéos tutoriels** after deployment. These files are stored under shared `storage/app/public/tutorials` and selected per application language. Existing approved files in `public/videos` (`tutorial-en.mp4`, `tutorial-fr.mp4`, and optional posters) remain the fallback for each language. If neither a managed upload nor a local MP4 exists, the application uses `SHIFTRIX_TUTORIAL_VIDEO_URL` or its existing empty state. Do not add substitute language files or placeholder videos.
 3. Run migrations, caches, the dry-run inventory validation, and then a staging-only import. Never upload the XLSX beneath a public document root.
 4. Smoke-test Shiftrix Track directly at `/?id=CODE_ID` for unactivated, active, paused, unconfigured and unknown products.
 5. Confirm the legacy `/configuration?id=CODE_ID` route returns a 301 to the canonical root URL without recording a duplicate scan.

@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\SystemSetting;
+use App\Services\AdminAudit;
+use App\Support\TutorialMedia;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class TutorialVideoController extends Controller
+{
+    private const MAX_KB = 524288;
+
+    public function index(TutorialMedia $media): Response
+    {
+        $free = @disk_free_space(storage_path('app/public'));
+
+        return Inertia::render('Admin/TutorialVideos', [
+            'videos' => ['en' => $media->forLocale('en'), 'fr' => $media->forLocale('fr')],
+            'maxUploadMb' => 512,
+            'serverUploadMb' => min($this->iniMb('upload_max_filesize'), $this->iniMb('post_max_size')),
+            'freeStorageMb' => $free === false ? null : (int) floor($free / 1048576),
+        ]);
+    }
+
+    public function store(Request $request, string $locale): RedirectResponse
+    {
+        abort_unless(in_array($locale, ['en', 'fr'], true), 404);
+        $request->validate(['video' => ['required', 'file', 'max:'.self::MAX_KB, 'mimes:mp4', 'mimetypes:video/mp4,application/mp4']]);
+
+        $video = $request->file('video');
+        $handle = fopen($video->getRealPath(), 'rb');
+        $header = $handle ? fread($handle, 12) : false;
+        if ($handle) {
+            fclose($handle);
+        }
+        if (! is_string($header) || strlen($header) < 12 || substr($header, 4, 4) !== 'ftyp') {
+            throw ValidationException::withMessages(['video' => __('ui.tutorial_video.invalid_mp4')]);
+        }
+
+        $free = @disk_free_space(storage_path('app/public'));
+        if ($free !== false && $free < $video->getSize() + 104857600) {
+            throw ValidationException::withMessages(['video' => __('ui.tutorial_video.no_space')]);
+        }
+
+        $path = "tutorials/{$locale}/".bin2hex(random_bytes(16)).'.mp4';
+        if (! Storage::disk('public')->putFileAs("tutorials/{$locale}", $video, basename($path))) {
+            throw ValidationException::withMessages(['video' => __('ui.tutorial_video.store_failed')]);
+        }
+
+        $key = "tutorial_video_{$locale}";
+        $old = SystemSetting::valueFor($key);
+        try {
+            SystemSetting::updateOrCreate(['key' => $key], ['value' => $path]);
+        } catch (\Throwable $exception) {
+            Storage::disk('public')->delete($path);
+            throw $exception;
+        }
+
+        if (is_string($old) && preg_match('#^tutorials/(en|fr)/[a-f0-9]{32}\.mp4$#', $old)) {
+            Storage::disk('public')->delete($old);
+        }
+        app(AdminAudit::class)->record($request, 'tutorial.video_uploaded', null, ['locale' => $locale]);
+
+        return back()->with('success', __('ui.tutorial_video.uploaded'));
+    }
+
+    private function iniMb(string $key): int
+    {
+        $value = trim((string) ini_get($key));
+        $number = (float) $value;
+
+        return match (strtolower(substr($value, -1))) {
+            'g' => (int) floor($number * 1024),
+            'm' => (int) floor($number),
+            'k' => (int) floor($number / 1024),
+            default => (int) floor($number / 1048576),
+        };
+    }
+}

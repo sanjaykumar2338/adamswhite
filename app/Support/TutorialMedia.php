@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Models\SystemSetting;
+use Illuminate\Support\Facades\Storage;
+
 class TutorialMedia
 {
     /**
@@ -10,6 +13,10 @@ class TutorialMedia
     public function forLocale(string $locale): array
     {
         $locale = $locale === 'fr' ? 'fr' : 'en';
+        $stored = SystemSetting::valueFor("tutorial_video_{$locale}");
+        if (is_string($stored) && preg_match('#^tutorials/(en|fr)/[a-f0-9]{32}\.mp4$#', $stored) && Storage::disk('public')->exists($stored)) {
+            return ['videoUrl' => Storage::disk('public')->url($stored), 'videoType' => 'file', 'posterUrl' => null];
+        }
         $video = "videos/tutorial-{$locale}.mp4";
         $poster = "videos/tutorial-{$locale}-poster.jpg";
 

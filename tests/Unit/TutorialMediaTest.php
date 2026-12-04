@@ -3,10 +3,13 @@
 namespace Tests\Unit;
 
 use App\Support\TutorialMedia;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class TutorialMediaTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_it_uses_the_existing_tutorial_until_localized_files_are_available(): void
     {
         $originalPublicPath = public_path();

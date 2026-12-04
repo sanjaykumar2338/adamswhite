@@ -11,6 +11,12 @@ return [
         'dashboard_disabled' => 'Dashboard access for this customer account is disabled. Existing activated products continue to operate.',
         'whatsapp_url' => 'Enter a valid international WhatsApp number or approved HTTPS WhatsApp URL.',
     ],
+    'tutorial_video' => [
+        'invalid_mp4' => 'The file is not a valid MP4 video.',
+        'no_space' => 'There is not enough server storage for this video. The current video was kept.',
+        'store_failed' => 'The upload could not be saved. The current video was kept.',
+        'uploaded' => 'Tutorial video uploaded successfully.',
+    ],
     'flash' => [
         'product_activated' => 'Product activated successfully.',
         'review_updated' => 'Review destination updated.',

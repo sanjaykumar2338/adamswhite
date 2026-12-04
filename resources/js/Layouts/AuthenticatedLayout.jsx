@@ -28,6 +28,7 @@ export default function AuthenticatedLayout({ header, children }) {
         { label: t('admin.batches'), href: route('admin.batches.index'), active: route().current('admin.batches.*'), icon: 'batch' },
         { label: t('nav.statistics'), href: route('admin.statistics.index'), active: route().current('admin.statistics.*'), icon: 'chart' },
         { label: t('admin.activity_log'), href: route('admin.activity.index'), active: route().current('admin.activity.*'), icon: 'activity' },
+        { label: t('tutorial_video.menu'), href: route('admin.tutorial-videos.index'), active: route().current('admin.tutorial-videos.*'), icon: 'products' },
         { label: t('admin.deletion_requests'), href: route('admin.deletion-requests.index'), active: route().current('admin.deletion-requests.*'), icon: 'accounts' },
         { label: t('nav.settings'), href: route('admin.settings.edit'), active: route().current('admin.settings.*'), icon: 'settings' },
     ];

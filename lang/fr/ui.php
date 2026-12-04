@@ -11,6 +11,12 @@ return [
         'dashboard_disabled' => "L'accès au tableau de bord de ce compte client est désactivé. Les produits physiques déjà activés continuent de fonctionner.",
         'whatsapp_url' => 'Saisissez un numéro WhatsApp international valide ou une URL HTTPS WhatsApp approuvée.',
     ],
+    'tutorial_video' => [
+        'invalid_mp4' => 'Ce fichier n’est pas une vidéo MP4 valide.',
+        'no_space' => 'L’espace de stockage du serveur est insuffisant. La vidéo actuelle a été conservée.',
+        'store_failed' => 'La vidéo n’a pas pu être enregistrée. La vidéo actuelle a été conservée.',
+        'uploaded' => 'La vidéo tutorielle a été téléversée.',
+    ],
     'flash' => [
         'product_activated' => 'Produit activé avec succès.',
         'review_updated' => "La destination de l'avis a été mise à jour.",
