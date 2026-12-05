@@ -54,15 +54,21 @@ export default function Track({ code, invalid, product, customer, canActivate, n
             </section>
 
             {!hasResult && <section className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="platform-heading">
-                <div className="brand-gradient rounded-[2rem] p-6 text-white shadow-xl sm:p-10">
+                <div className="brand-gradient overflow-hidden rounded-[2rem] p-5 text-white shadow-xl sm:p-8 lg:p-10">
                     <p className="text-xs font-bold uppercase tracking-[.22em] text-[#E6C87A]">{t('track.platform_eyebrow')}</p>
-                    <h2 id="platform-heading" className="mt-4 text-2xl font-bold sm:text-3xl">{t('track.platform_heading')}</h2>
-                    <div className="mt-8 grid gap-4 sm:grid-cols-3">
-                        {['activate', 'redirect', 'measure'].map((step, index) => <div key={step} className="rounded-2xl border border-white/10 bg-[#131C31] p-5">
-                            <p className="text-2xl font-black text-[#E6C87A]">0{index + 1}</p>
-                            <p className="mt-3 text-sm font-semibold">{t(`track.platform_${step}`)}</p>
-                        </div>)}
+                    <h2 id="platform-heading" className="mt-3 max-w-3xl text-2xl font-bold leading-tight sm:text-3xl">{t('track.platform_heading')}</h2>
+                    <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-300 sm:text-base sm:leading-7">{t('track.platform_intro')}</p>
+                    <div className="mt-7 grid gap-3 sm:grid-cols-2 sm:gap-4">
+                        {['growth', 'team', 'activity', 'businesses', 'ecosystem'].map((topic, index) => <article key={topic} className={`min-w-0 rounded-2xl border border-white/10 bg-[#131C31] p-5 sm:p-6 ${topic === 'ecosystem' ? 'sm:col-span-2' : ''}`}>
+                            <span className="block h-0.5 w-10 rounded-full bg-[#E6C87A]" aria-hidden="true" />
+                            <p className="mt-4 text-xs font-bold tracking-[.18em] text-[#E6C87A]" aria-hidden="true">0{index + 1}</p>
+                            <h3 className="mt-2 text-lg font-bold leading-snug">{t(`track.platform_${topic}_title`)}</h3>
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">{t(`track.platform_${topic}_body`)}</p>
+                        </article>)}
                     </div>
+                    <figure className="mt-5 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1120] sm:mt-6">
+                        <img src="/images/marketing/admin-portal.webp" alt={t('track.platform_image_alt')} className="h-52 w-full object-cover object-center sm:h-72 lg:h-80" loading="lazy" />
+                    </figure>
                 </div>
             </section>}
 

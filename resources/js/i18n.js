@@ -96,8 +96,36 @@ Object.assign(messages.fr.statistics, { eyebrow: 'Analyse des scans vérifiés',
 Object.assign(messages.en.products, { valid_link: 'Valid link', variant_card: 'CARD', variant_plate: 'PLATE', variant_stand: 'STAND' });
 Object.assign(messages.fr.products, { valid_link: 'Lien valide', variant_card: 'CARD', variant_plate: 'PLAQUE', variant_stand: 'STAND', nfc_url: 'Lien NFC officiel', nfc_hint: "Il s’agit du lien officiel app.shiftrix.io encodé dans la puce NFC et dans les codes QR téléchargeables." });
 Object.assign(messages.fr.common, { email: 'Adresse e-mail' });
-Object.assign(messages.en.track, { manual_help: 'Tap your NFC product to open its setup page. If its ID is not filled in, enter the ID printed on the product manually.', platform_eyebrow: 'One platform', platform_heading: 'Activate. Redirect. Measure.', platform_activate: 'Protected activation', platform_redirect: 'Instant review redirect', platform_measure: 'Privacy-safe analytics' });
-Object.assign(messages.fr.track, { manual_help: 'Touchez votre produit NFC pour ouvrir sa page de configuration. Si son identifiant n’est pas prérempli, saisissez manuellement celui imprimé sur le produit.', platform_eyebrow: 'Une seule plateforme', platform_heading: 'Activez. Redirigez. Mesurez.', platform_activate: 'Activation sécurisée', platform_redirect: 'Redirection immédiate vers les avis', platform_measure: 'Analyses respectueuses de la vie privée' });
+Object.assign(messages.en.track, { manual_help: 'Tap your NFC product to open its setup page. If its ID is not filled in, enter the ID printed on the product manually.', platform_eyebrow: 'One platform', platform_heading: 'Activate. Redirect. Measure.' });
+Object.assign(messages.fr.track, { manual_help: 'Touchez votre produit NFC pour ouvrir sa page de configuration. Si son identifiant n’est pas prérempli, saisissez manuellement celui imprimé sur le produit.', platform_eyebrow: 'Une seule plateforme', platform_heading: 'Activez. Redirigez. Mesurez.' });
+Object.assign(messages.en.track, {
+    platform_intro: 'Connect each product to a Google Reviews destination and follow genuine scan activity from one workspace.',
+    platform_growth_title: 'Revenue & Review Growth',
+    platform_growth_body: 'Make it easier for customers to reach your Google Reviews page. Customer feedback can strengthen visibility and trust, supporting business growth over time.',
+    platform_team_title: 'Team Performance & Rewards',
+    platform_team_body: 'Name products for team members to compare eligible scan activity in the staff ranking. Use those results to recognize contributions and guide your own rewards.',
+    platform_activity_title: 'Live Statistics & Stand Activity',
+    platform_activity_body: 'See eligible scan totals, trends, device and country breakdowns, and activity by product. Filter analytics to follow an individual CARD, PLATE or STAND.',
+    platform_businesses_title: 'Multi-Branch & Multi-Business Management',
+    platform_businesses_body: 'Assign products to locations and compare branch activity. If your account has access to multiple businesses, switch between their separate workspaces.',
+    platform_ecosystem_title: 'One Connected Ecosystem',
+    platform_ecosystem_body: 'Activate a product with your Google Reviews destination. Its permanent NFC or QR link then redirects customers, while eligible scans appear in your dashboard and analytics.',
+    platform_image_alt: 'Laptop on a dark desk',
+});
+Object.assign(messages.fr.track, {
+    platform_intro: 'Associez chaque produit à votre page Google Avis et suivez les scans admissibles depuis un même espace.',
+    platform_growth_title: 'Avis clients et croissance',
+    platform_growth_body: 'Facilitez l’accès de vos clients à votre page Google Avis. Leurs avis peuvent renforcer votre visibilité et la confiance envers votre établissement, et soutenir son développement.',
+    platform_team_title: 'Performance et reconnaissance des équipes',
+    platform_team_body: 'Nommez les produits selon les membres de votre équipe pour comparer les scans admissibles dans le classement. Appuyez-vous sur ces résultats pour valoriser leurs contributions et définir vos propres récompenses.',
+    platform_activity_title: 'Statistiques des scans et activité des STAND',
+    platform_activity_body: 'Consultez les totaux de scans admissibles, les tendances et les répartitions par appareil ou pays. Filtrez les analyses pour suivre chaque CARD, PLATE ou STAND.',
+    platform_businesses_title: 'Gestion de plusieurs établissements et entreprises',
+    platform_businesses_body: 'Attribuez vos produits à des emplacements et comparez leur activité. Si votre compte donne accès à plusieurs entreprises, passez d’un espace distinct à l’autre.',
+    platform_ecosystem_title: 'Un écosystème connecté',
+    platform_ecosystem_body: 'Activez un produit avec votre page Google Avis. Son lien NFC ou QR permanent y redirige ensuite les clients, tandis que les scans admissibles apparaissent dans votre tableau de bord et vos statistiques.',
+    platform_image_alt: 'Ordinateur portable sur un bureau sombre',
+});
 Object.assign(messages.en.dashboard, { scan_count_one: ':count scan', scan_count_other: ':count scans' });
 Object.assign(messages.fr.dashboard, { scan_count_one: ':count scan', scan_count_other: ':count scans' });
 Object.assign(messages.en, { validation: { google_review_url: 'Enter a valid HTTPS Google Reviews URL.' } });
