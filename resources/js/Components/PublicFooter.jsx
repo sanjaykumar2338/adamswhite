@@ -3,18 +3,15 @@ import { Link } from '@inertiajs/react';
 
 export default function PublicFooter({ dark = false }) {
     const { t } = useTranslation();
-    const border = dark ? 'border-white/[.08]' : 'border-slate-200';
-    const background = dark ? 'bg-[#0B1120]' : 'bg-white';
-    const text = dark ? 'text-[#94A3B8]' : 'text-slate-500';
-    const hover = dark ? 'hover:text-[#E6C87A]' : 'hover:text-[#0B1120]';
+    const background = dark ? 'bg-[#081126]' : 'bg-[#0D1B38]';
 
-    return <footer className={`shrink-0 border-t ${border} ${background} ${text}`}>
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-5 gap-y-3 px-5 py-6 text-[13px] font-medium sm:px-8">
-            <p>{t('legal.copyright')}</p>
-            <nav className={`flex flex-wrap gap-x-5 gap-y-3 ${dark ? 'text-[#CBD5E1]' : ''}`} aria-label={t('legal.footer_navigation')}>
-                <Link className={hover} href={route('legal')}>{t('legal.notice_title')}</Link>
-                <Link className={hover} href={route('privacy')}>{t('legal.privacy_title')}</Link>
-                <Link className={hover} href={route('cookies')}>{t('legal.cookies_title')}</Link>
+    return <footer className={`shrink-0 border-t border-[#E6C87A]/35 ${background} text-[#CBD5E1]`}>
+        <div className="mx-auto flex max-w-7xl flex-col items-center gap-3 px-5 py-5 text-center text-[13px] leading-5 sm:px-8 lg:flex-row lg:justify-between lg:gap-6 lg:text-left">
+            <p className="shrink-0 text-[#AAB6CB]">{t('legal.copyright')}</p>
+            <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 lg:justify-end" aria-label={t('legal.footer_navigation')}>
+                <Link className="transition-colors hover:text-[#E6C87A] focus-visible:text-[#E6C87A]" href={route('legal')}>{t('legal.notice_title')}</Link>
+                <Link className="transition-colors hover:text-[#E6C87A] focus-visible:text-[#E6C87A]" href={route('privacy')}>{t('legal.privacy_title')}</Link>
+                <Link className="transition-colors hover:text-[#E6C87A] focus-visible:text-[#E6C87A]" href={route('cookies')}>{t('legal.cookies_title')}</Link>
             </nav>
         </div>
     </footer>;
