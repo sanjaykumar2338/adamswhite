@@ -94,7 +94,10 @@ Object.assign(messages.fr.statistics, { eyebrow: 'Analyse des scans vérifiés',
 Object.assign(messages.en.products, { valid_link: 'Valid link', variant_card: 'CARD', variant_plate: 'PLATE', variant_stand: 'STAND' });
 Object.assign(messages.fr.products, { valid_link: 'Lien valide', variant_card: 'CARD', variant_plate: 'PLAQUE', variant_stand: 'STAND', nfc_url: 'Lien NFC officiel', nfc_hint: "Il s’agit du lien officiel app.shiftrix.io encodé dans la puce NFC et dans les codes QR téléchargeables." });
 Object.assign(messages.fr.common, { email: 'Adresse e-mail' });
-Object.assign(messages.fr.track, { manual_help: "Vous pouvez saisir l’identifiant manuellement si le scan NFC ne l’a pas pré-rempli." });
+Object.assign(messages.en.track, { manual_help: 'Tap your NFC product to open its setup page. If its ID is not filled in, enter the ID printed on the product manually.', platform_eyebrow: 'One platform', platform_heading: 'Activate. Redirect. Measure.', platform_activate: 'Protected activation', platform_redirect: 'Instant review redirect', platform_measure: 'Privacy-safe analytics' });
+Object.assign(messages.fr.track, { manual_help: 'Touchez votre produit NFC pour ouvrir sa page de configuration. Si son identifiant n’est pas prérempli, saisissez manuellement celui imprimé sur le produit.', platform_eyebrow: 'Une seule plateforme', platform_heading: 'Activez. Redirigez. Mesurez.', platform_activate: 'Activation sécurisée', platform_redirect: 'Redirection immédiate vers les avis', platform_measure: 'Analyses respectueuses de la vie privée' });
+Object.assign(messages.en.dashboard, { scan_count_one: ':count scan', scan_count_other: ':count scans' });
+Object.assign(messages.fr.dashboard, { scan_count_one: ':count scan', scan_count_other: ':count scans' });
 Object.assign(messages.en, { validation: { google_review_url: 'Enter a valid HTTPS Google Reviews URL.' } });
 Object.assign(messages.fr, { validation: { google_review_url: 'Saisissez une URL HTTPS Google Avis valide.' } });
 Object.assign(messages.en.track, { review_url_help: 'Paste the Google review link for your business from Google Business Profile. Your SHIFTRIX product link is not a review destination.' });

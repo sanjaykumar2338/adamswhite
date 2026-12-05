@@ -1,6 +1,7 @@
 import ReactApexChart from 'react-apexcharts';
 import { useMemo, useState } from 'react';
 import { chartDateFormatter } from '@/lib/localizedDates';
+import { formatScanCount } from '@/lib/scanCount';
 
 export default function ScanActivityChart({ series, locale, t, defaultRange = 30, showRangeSelector = true }) {
     const [range, setRange] = useState(defaultRange);
@@ -61,7 +62,7 @@ export default function ScanActivityChart({ series, locale, t, defaultRange = 30
             theme: 'light',
             marker: { show: true },
             x: { formatter: (value) => formatDate(value) },
-            y: { formatter: (value) => t('dashboard.scan_count', { count: Math.round(value) }) },
+            y: { formatter: (value) => formatScanCount(t, Math.round(value)) },
         },
         noData: { text: t('dashboard.chart_empty') },
         responsive: [{

@@ -1,6 +1,7 @@
 import ScanActivityChart from "@/Components/ScanActivityChart";
 import AuthenticatedLayout from "@/Layouts/AuthenticatedLayout";
 import { countryName } from "@/countryNames";
+import { formatScanCount } from "@/lib/scanCount";
 import { useTranslation } from "@/i18n";
 import { Head, Link } from "@inertiajs/react";
 import ReactApexChart from "react-apexcharts";
@@ -53,8 +54,7 @@ export default function StatisticsIndex({
         yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 },
         tooltip: {
             y: {
-                formatter: (value) =>
-                    t("dashboard.scan_count", { count: value }),
+                formatter: (value) => formatScanCount(t, value),
             },
         },
     });
@@ -175,9 +175,7 @@ export default function StatisticsIndex({
                         label={t("statistics.active_day")}
                         detail={
                             mostActive.day
-                                ? t("dashboard.scan_count", {
-                                      count: mostActive.day.total,
-                                  })
+                                ? formatScanCount(t, mostActive.day.total)
                                 : t("statistics.unavailable")
                         }
                     />
@@ -190,9 +188,7 @@ export default function StatisticsIndex({
                         label={t("statistics.active_hour")}
                         detail={
                             mostActive.hour
-                                ? t("dashboard.scan_count", {
-                                      count: mostActive.hour.total,
-                                  })
+                                ? formatScanCount(t, mostActive.hour.total)
                                 : t("statistics.unavailable")
                         }
                     />

@@ -30,8 +30,8 @@ export default function Track({ code, invalid, product, customer, canActivate, n
         <Head title={t('track.title')} />
         <header className="shrink-0 border-b border-white/10 bg-[#081027] text-white">
             <div className="mx-auto flex h-[4.75rem] max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
-                <Link href={route('home')} aria-label="SHIFTRIX Track" className="min-w-0"><ApplicationLogo className="h-10 w-40 sm:h-11 sm:w-52" dark /></Link>
-                <div className="flex items-center gap-2 sm:gap-3"><LanguageSwitcher dark />{!product && <Link href={route(accountNavigation.routeName)} className="rounded-full border border-white/25 px-3 py-2 text-xs font-semibold text-white hover:border-[#E6C87A]/60 hover:bg-white/10 sm:px-4 sm:py-2.5 sm:text-sm">{t(accountNavigation.labelKey)}</Link>}</div>
+                <Link href={route('home')} aria-label="SHIFTRIX Track" className="shrink-0"><ApplicationLogo className="h-10 w-28 min-[390px]:w-36 sm:h-11 sm:w-52" dark /></Link>
+                <div className="flex shrink-0 items-center gap-2 sm:gap-3"><LanguageSwitcher dark />{!product && <Link href={route(accountNavigation.routeName)} className="whitespace-nowrap rounded-full border border-white/25 px-2 py-2 text-xs font-semibold text-white hover:border-[#E6C87A]/60 hover:bg-white/10 sm:px-4 sm:py-2.5 sm:text-sm">{t(accountNavigation.labelKey)}</Link>}</div>
             </div>
         </header>
 
@@ -52,6 +52,19 @@ export default function Track({ code, invalid, product, customer, canActivate, n
                     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"><Feature icon="shield" title={t('track.secure')} text={t('track.secure_text')} /><Feature icon="activity" title={t('track.analytics')} text={t('track.analytics_text')} /></div>
                 </div>
             </section>
+
+            {!hasResult && <section className="mx-auto w-full max-w-7xl px-5 py-12 sm:px-8 sm:py-16" aria-labelledby="platform-heading">
+                <div className="brand-gradient rounded-[2rem] p-6 text-white shadow-xl sm:p-10">
+                    <p className="text-xs font-bold uppercase tracking-[.22em] text-[#E6C87A]">{t('track.platform_eyebrow')}</p>
+                    <h2 id="platform-heading" className="mt-4 text-2xl font-bold sm:text-3xl">{t('track.platform_heading')}</h2>
+                    <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                        {['activate', 'redirect', 'measure'].map((step, index) => <div key={step} className="rounded-2xl border border-white/10 bg-[#131C31] p-5">
+                            <p className="text-2xl font-black text-[#E6C87A]">0{index + 1}</p>
+                            <p className="mt-3 text-sm font-semibold">{t(`track.platform_${step}`)}</p>
+                        </div>)}
+                    </div>
+                </div>
+            </section>}
 
             {hasResult && <section className="mx-auto w-full max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
                 {invalid && <div className="rounded-2xl border border-[#EAD9A8] bg-[#FBF7EC] p-5 text-[#8F6D1E]" role="alert">{t('track.invalid')}</div>}
