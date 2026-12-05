@@ -122,6 +122,89 @@ class CustomerStatisticsTest extends TestCase
         $this->assertStringContainsString('Downtown', $content);
     }
 
+    public function test_product_filter_scopes_every_aggregate_and_export_with_date_and_location(): void
+    {
+        CarbonImmutable::setTestNow('2026-11-21 12:00:00');
+        [$user, $customer, $first] = $this->workspace();
+        $first->update(['display_name' => 'Front desk']);
+        $second = $this->secondProduct($first);
+        $downtown = $customer->locations()->create(['name' => 'Downtown']);
+        $uptown = $customer->locations()->create(['name' => 'Uptown']);
+        $first->update(['location_id' => $downtown->id]);
+        $second->update(['location_id' => $uptown->id]);
+        $this->scan($first, $customer, '2026-11-21 10:00:00');
+        $this->scan($first, $customer, '2026-11-20 09:00:00');
+        $this->scan($second, $customer, '2026-11-21 11:00:00');
+        $this->scan($second, $customer, '2026-11-10 11:00:00');
+        $this->scan($first, $customer, '2026-11-21 12:00:00', true);
+        ScanEvent::where('product_id', $first->id)->where('is_probable_bot', false)->update(['device_category' => 'iphone', 'country_code' => 'US']);
+        ScanEvent::where('product_id', $second->id)->update(['device_category' => 'android', 'country_code' => 'FR']);
+
+        $this->actingAs($user)->get(route('statistics.index', ['days' => 7, 'product' => $first->id, 'location' => $downtown->id]))
+            ->assertOk()->assertInertia(fn ($page) => $page
+                ->where('selectedProduct', $first->id)->where('selectedLocation', $downtown->id)
+                ->has('products', 2)->where('products.1.display_name', 'Front desk')->where('products.1.code_id', $first->code_id)
+                ->where('total', 2)->where('series.6.total', 1)
+                ->where('weekday.5.total', 1)->where('weekday.6.total', 1)
+                ->where('hourly.9.total', 1)->where('hourly.10.total', 1)
+                ->where('devices.0.total', 2)->where('devices.1.total', 0)
+                ->where('countries.0', ['country' => 'US', 'total' => 2])
+                ->has('topProducts', 1)->where('topProducts.0.code_id', $first->code_id)
+                ->has('topStaff', 1)->has('topLocations', 1)
+        );
+        $this->actingAs($user)->get(route('statistics.index', ['days' => 7, 'product' => $second->id]))
+            ->assertInertia(fn ($page) => $page
+                ->where('total', 1)->where('devices.0.total', 0)->where('devices.1.total', 1)
+                ->where('hourly.11.total', 1)
+                ->where('countries.0', ['country' => 'FR', 'total' => 1])
+                ->has('topProducts', 1)->where('topProducts.0.code_id', $second->code_id)
+        );
+        $this->actingAs($user)->get(route('statistics.index', ['days' => 30, 'product' => $second->id]))
+            ->assertInertia(fn ($page) => $page->where('total', 2));
+        $this->actingAs($user)->get(route('statistics.index', ['days' => 7, 'product' => $first->id, 'location' => $uptown->id]))
+            ->assertInertia(fn ($page) => $page->where('total', 0)->where('countries', [])->where('mostActive.day', null)->where('devices.0.total', 0));
+
+        $csv = $this->actingAs($user)->get(route('statistics.export', ['days' => 7, 'product' => $first->id, 'location' => $downtown->id]))->assertOk()->streamedContent();
+        $this->assertStringContainsString($first->code_id, $csv);
+        $this->assertStringNotContainsString($second->code_id, $csv);
+        $this->assertSame(2, substr_count($csv, $first->code_id));
+        $emptyCsv = $this->actingAs($user)->get(route('statistics.export', ['days' => 7, 'product' => $first->id, 'location' => $uptown->id]))->assertOk()->streamedContent();
+        $this->assertSame("date,code_id,variant,location,scans\n", $emptyCsv);
+    }
+
+    public function test_product_filter_rejects_other_customer_and_unactivated_products_for_owner_and_manager(): void
+    {
+        [$owner, $customer, $product] = $this->workspace();
+        [, , $otherProduct] = $this->workspace(2);
+        $manager = User::factory()->create();
+        $customer->users()->attach($manager->id, ['role' => 'manager', 'status' => 'active']);
+        $unactivated = $this->secondProduct($product);
+        $unactivated->update(['status' => 'unclaimed']);
+
+        foreach ([$owner, $manager] as $user) {
+            $this->actingAs($user)->get(route('statistics.index', ['product' => $product->id]))->assertOk();
+            $this->actingAs($user)->get(route('statistics.export', ['product' => $product->id]))->assertOk();
+            foreach ([$otherProduct, $unactivated] as $forbidden) {
+                $this->actingAs($user)->get(route('statistics.index', ['product' => $forbidden->id]))->assertNotFound();
+                $this->actingAs($user)->get(route('statistics.export', ['product' => $forbidden->id]))->assertNotFound();
+            }
+        }
+        $customer->users()->updateExistingPivot($manager->id, ['status' => 'revoked']);
+        $this->actingAs($manager)->get(route('statistics.index', ['product' => $product->id]))->assertForbidden();
+        $this->actingAs($manager)->get(route('statistics.export', ['product' => $product->id]))->assertForbidden();
+    }
+
+    private function secondProduct(Product $first): Product
+    {
+        return Product::create([
+            'batch_id' => $first->batch_id, 'inventory_import_id' => $first->inventory_import_id,
+            'customer_id' => $first->customer_id, 'code_id' => 'CARD-90002', 'variant' => 'CARD',
+            'display_name' => 'Back counter', 'code_sequence' => 90002, 'unit_type' => 'commercial',
+            'position_in_batch' => 2, 'source_line' => 90002, 'status' => 'active',
+            'google_review_url' => 'https://g.page/r/example/review',
+        ]);
+    }
+
     private function workspace(int $suffix = 1): array
     {
         $user = User::factory()->create();

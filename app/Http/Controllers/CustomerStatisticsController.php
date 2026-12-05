@@ -18,11 +18,17 @@ class CustomerStatisticsController extends Controller
         $validated = $request->validate([
             'days' => ['nullable', 'integer', 'in:7,30,90'],
             'location' => ['nullable', 'integer'],
+            'product' => ['nullable', 'integer', 'min:1'],
         ]);
         $days = (int) ($validated['days'] ?? 30);
         $locationId = isset($validated['location']) && $customer->locations()->whereKey($validated['location'])->exists()
             ? (int) $validated['location']
             : null;
+        $products = $customer->products()->whereIn('status', ['active', 'paused'])
+            ->orderBy('display_name')->orderBy('code_id')
+            ->get(['id', 'display_name', 'code_id', 'location_id']);
+        $productId = isset($validated['product']) ? (int) $validated['product'] : null;
+        abort_if($productId && ! $products->contains('id', $productId), 404);
         $timezone = (string) config('app.timezone', 'UTC');
         $today = CarbonImmutable::today($timezone);
         $start = $today->subDays($days - 1)->startOfDay()->utc();
@@ -31,6 +37,7 @@ class CustomerStatisticsController extends Controller
             ->where('scan_events.customer_id', $customer->id)
             ->where('scan_events.result', 'redirected')
             ->where('scan_events.is_probable_bot', false)
+            ->when($productId, fn ($query, int $product) => $query->where('scan_events.product_id', $product))
             ->when($locationId, fn ($query, int $location) => $query->whereHas('product', fn ($product) => $product->where('location_id', $location)))
             ->where('scan_events.scanned_at', '>=', $start);
 
@@ -67,6 +74,8 @@ class CustomerStatisticsController extends Controller
             'days' => $days,
             'locations' => $customer->locations()->orderBy('name')->get(),
             'selectedLocation' => $locationId,
+            'products' => $products,
+            'selectedProduct' => $productId,
             'timezone' => $timezone,
             'total' => $total,
             'series' => $series,

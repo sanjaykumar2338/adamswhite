@@ -23,6 +23,8 @@ export default function StatisticsIndex({
     mostActive,
     locations,
     selectedLocation,
+    products,
+    selectedProduct,
 }) {
     const { t, locale } = useTranslation();
     const [selectedWeekday, setSelectedWeekday] = useState(null);
@@ -129,37 +131,47 @@ export default function StatisticsIndex({
                         </p>
                     </div>
                     <a
-                        href={route("statistics.export", { days, location: selectedLocation || undefined })}
+                        href={route("statistics.export", { days, location: selectedLocation || undefined, product: selectedProduct || undefined })}
                         className="mt-5 inline-flex rounded-[10px] bg-[#E6C87A] px-5 py-3 text-sm font-black text-[#0B1120] hover:bg-[#E6C87A] lg:mt-0"
                     >
                         {t("statistics.export")}
                     </a>
                 </section>
 
-                <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
-                    <div className="inline-flex rounded-[10px] bg-slate-100 p-1">
+                <div className="mt-5 flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:flex-row lg:items-center lg:justify-between lg:gap-5">
+                    <div className="grid w-full grid-cols-3 rounded-[10px] bg-slate-100 p-1 lg:w-auto">
                         {[7, 30, 90].map((value) => (
                             <Link
                                 key={value}
                                 href={route("statistics.index", {
                                     days: value,
                                     location: selectedLocation || undefined,
+                                    product: selectedProduct || undefined,
                                 })}
                                 preserveScroll
-                                className={`rounded-lg px-4 py-2 text-sm font-black ${days === value ? "bg-[#0B1120] text-white shadow-sm" : "text-slate-600"}`}
+                                className={`min-w-0 whitespace-nowrap rounded-lg px-1 py-2.5 text-center text-sm font-black sm:px-4 ${days === value ? "bg-[#0B1120] text-white shadow-sm" : "text-slate-600"}`}
                             >
                                 {t("statistics.days", { count: value })}
                             </Link>
                         ))}
                     </div>
-                    <label className="flex items-center gap-2 text-sm font-bold text-slate-500">
-                        {t("locations.filter")}
-                        <select value={selectedLocation || ""} onChange={(event) => window.location.assign(route("statistics.index", { days, location: event.target.value || undefined }))} className="rounded-[10px] border-slate-200 py-2 text-sm text-[#0B1120] focus:border-[#E6C87A] focus:ring-[#E6C87A]">
-                            <option value="">{t("locations.all")}</option>
-                            {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
-                        </select>
-                    </label>
-                    <p className="text-sm font-semibold text-slate-500">
+                    <div className="grid w-full min-w-0 gap-3 sm:grid-cols-2 lg:w-auto lg:flex-1">
+                        <label className="flex min-w-0 flex-col gap-1 text-sm font-bold text-slate-500">
+                            <span>{t("statistics.product_filter")}</span>
+                            <select value={selectedProduct || ""} onChange={(event) => window.location.assign(route("statistics.index", { days, location: selectedLocation || undefined, product: event.target.value || undefined }))} className="w-full min-w-0 rounded-[10px] border-slate-200 py-2 text-sm text-[#0B1120] focus:border-[#E6C87A] focus:ring-[#E6C87A]">
+                                <option value="">{t("statistics.all_products")}</option>
+                                {products.map((product) => <option key={product.id} value={product.id}>{product.display_name ? `${product.display_name} (${product.code_id})` : product.code_id}</option>)}
+                            </select>
+                        </label>
+                        <label className="flex min-w-0 flex-col gap-1 text-sm font-bold text-slate-500">
+                            <span>{t("locations.filter")}</span>
+                            <select value={selectedLocation || ""} onChange={(event) => window.location.assign(route("statistics.index", { days, location: event.target.value || undefined, product: selectedProduct || undefined }))} className="w-full min-w-0 rounded-[10px] border-slate-200 py-2 text-sm text-[#0B1120] focus:border-[#E6C87A] focus:ring-[#E6C87A]">
+                                <option value="">{t("locations.all")}</option>
+                                {locations.map((location) => <option key={location.id} value={location.id}>{location.name}</option>)}
+                            </select>
+                        </label>
+                    </div>
+                    <p className="text-sm font-semibold leading-5 text-slate-500 lg:shrink-0">
                         {t("statistics.timezone")}:{" "}
                         <span className="text-[#0B1120]">{timezone}</span>
                     </p>

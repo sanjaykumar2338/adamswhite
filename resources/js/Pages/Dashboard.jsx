@@ -180,10 +180,10 @@ export default function Dashboard({
 
                 <section
                     id="help"
-                    className="mt-8 scroll-mt-24 rounded-2xl border border-[#E6C87A]/25 bg-[#FBF7EC] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
+                    className="mt-6 scroll-mt-24 rounded-2xl border border-[#E6C87A]/25 bg-[#FBF7EC] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-6"
                 >
                     <div>
-                        <p className="font-bold text-[#0B1120]">
+                        <p className="font-bold leading-6 text-[#0B1120]">
                             {t("dashboard.need_review_help")}
                         </p>
                         <p className="mt-1 text-sm leading-6 text-slate-600">
@@ -194,7 +194,7 @@ export default function Dashboard({
                         href={supportUrl}
                         target={page.props.support.whatsappUrl ? "_blank" : undefined}
                         rel={page.props.support.whatsappUrl ? "noreferrer" : undefined}
-                        className="mt-4 inline-flex shrink-0 rounded-[10px] border border-[#E6C87A]/40 bg-white px-4 py-2.5 text-sm font-bold text-[#0B1120] shadow-sm transition hover:border-[#E6C87A] hover:bg-[#FBF7EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C87A] focus-visible:ring-offset-2 sm:mt-0"
+                        className="mt-4 inline-flex w-full shrink-0 justify-center rounded-[10px] border border-[#E6C87A]/40 bg-white px-4 py-2.5 text-sm font-bold text-[#0B1120] shadow-sm transition hover:border-[#E6C87A] hover:bg-[#FBF7EC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E6C87A] focus-visible:ring-offset-2 sm:mt-0 sm:w-auto"
                     >
                         {t("nav.contact_support")}
                     </a>
@@ -429,21 +429,21 @@ function ProductSummary({ product, t, locale, featured }) {
                     </p>
                 </div>
             </div>
-            <div className="flex flex-col justify-center p-5">
-                <div className="grid grid-cols-2 divide-x divide-slate-200 rounded-[10px] bg-slate-50 py-3 text-sm">
-                    <span className="px-3">
-                        <b className="tabular-nums text-lg">{Number(product.scans_7d).toLocaleString(locale)}</b>
-                        <span className="ml-1 text-slate-500">{t(Number(product.scans_7d) === 1 ? "dashboard.scan_short_7_one" : "dashboard.scan_short_7_other")}</span>
-                    </span>
-                    <span className="px-3">
-                        <b className="tabular-nums text-lg">{Number(product.scans_30d).toLocaleString(locale)}</b>
-                        <span className="ml-1 text-slate-500">{t(Number(product.scans_30d) === 1 ? "dashboard.scan_short_30_one" : "dashboard.scan_short_30_other")}</span>
-                    </span>
+            <div className="flex min-w-0 flex-col justify-center p-5 sm:p-6">
+                <div className="grid grid-cols-2 divide-x divide-slate-200 rounded-[10px] bg-slate-50 py-3">
+                    <div className="min-w-0 px-3 sm:px-4">
+                        <p className="tabular-nums text-xl font-extrabold leading-tight text-[#0B1120]">{Number(product.scans_7d).toLocaleString(locale)}</p>
+                        <p className="mt-1 text-xs font-medium leading-5 text-slate-500">{t(Number(product.scans_7d) === 1 ? "dashboard.scan_short_7_one" : "dashboard.scan_short_7_other")}</p>
+                    </div>
+                    <div className="min-w-0 px-3 sm:px-4">
+                        <p className="tabular-nums text-xl font-extrabold leading-tight text-[#0B1120]">{Number(product.scans_30d).toLocaleString(locale)}</p>
+                        <p className="mt-1 text-xs font-medium leading-5 text-slate-500">{t(Number(product.scans_30d) === 1 ? "dashboard.scan_short_30_one" : "dashboard.scan_short_30_other")}</p>
+                    </div>
                 </div>
-                <p className="mt-4 truncate text-sm font-medium text-slate-600">
-                    {product.google_review_url ||
-                        t("dashboard.review_not_configured")}
-                </p>
+                <div className="mt-4 min-w-0">
+                    <p className="text-xs font-bold text-slate-500">{t("dashboard.review_url")}</p>
+                    {product.google_review_url ? <a href={product.google_review_url} target="_blank" rel="noopener noreferrer" className="mt-1 block break-all text-sm font-medium leading-6 text-slate-700 hover:text-[#8F6D1E] focus-visible:rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#E6C87A]" title={product.google_review_url}>{product.google_review_url}</a> : <p className="mt-1 text-sm text-slate-600">{t("dashboard.review_not_configured")}</p>}
+                </div>
             </div>
         </article>
     );
