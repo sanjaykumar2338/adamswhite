@@ -5,6 +5,7 @@ import { formatScanCount } from "@/lib/scanCount";
 import { useTranslation } from "@/i18n";
 import { Head, Link } from "@inertiajs/react";
 import ReactApexChart from "react-apexcharts";
+import { useState } from "react";
 import { shortWeekday } from '@/lib/localizedDates';
 
 export default function StatisticsIndex({
@@ -24,6 +25,8 @@ export default function StatisticsIndex({
     selectedLocation,
 }) {
     const { t, locale } = useTranslation();
+    const [selectedWeekday, setSelectedWeekday] = useState(null);
+    const [selectedHour, setSelectedHour] = useState(null);
     const weekdayLabels = Array.from({ length: 7 }, (_, day) => shortWeekday(Date.UTC(2026, 10, 15 + day), locale));
     const deviceLabels = devices.map((item) =>
         t(`statistics.device_${item.category}`),
@@ -31,16 +34,25 @@ export default function StatisticsIndex({
     const deviceTotal = devices.reduce((sum, item) => sum + Number(item.total), 0);
     const leadingDevice = devices.reduce((leader, item) => Number(item.total) > Number(leader?.total ?? -1) ? item : leader, null);
     const leadingDevicePercent = deviceTotal && leadingDevice ? Math.round((Number(leadingDevice.total) / deviceTotal) * 100) : 0;
-    const baseBar = (categories, hourlyAxis = false) => ({
+    const deviceColors = ["#E6C87A", "#0B1120", "#94A3B8", "#CBD5E1"];
+    const largestCountryTotal = Math.max(...countries.map((item) => Number(item.total)), 1);
+    const baseBar = (categories, hourlyAxis = false, onSelect) => ({
         chart: {
             toolbar: { show: false },
+            parentHeightOffset: 0,
             fontFamily: "Inter, sans-serif",
             foreColor: "#64748b",
+            events: {
+                click: (_event, _chart, options) => {
+                    if (Number.isInteger(options?.dataPointIndex) && options.dataPointIndex >= 0) onSelect(options.dataPointIndex);
+                },
+                dataPointSelection: (_event, _chart, options) => onSelect(options.dataPointIndex),
+            },
         },
         colors: ["#E6C87A"],
-        plotOptions: { bar: { borderRadius: 4, columnWidth: "35%" } },
+        plotOptions: { bar: { borderRadius: 4, borderRadiusApplication: "end", columnWidth: hourlyAxis ? "48%" : "55%" } },
         dataLabels: { enabled: false },
-        grid: { borderColor: "#e2e8f0", strokeDashArray: 4 },
+        grid: { borderColor: "#e2e8f0", strokeDashArray: 4, padding: { left: 4, right: 8 } },
         xaxis: {
             categories,
             axisBorder: { show: false },
@@ -48,39 +60,39 @@ export default function StatisticsIndex({
             labels: {
                 rotate: 0,
                 hideOverlappingLabels: true,
+                style: { fontSize: "11px", fontWeight: 500 },
                 formatter: hourlyAxis ? (value) => Number.parseInt(value, 10) % 4 === 0 ? value : "" : undefined,
             },
         },
-        yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0 },
+        yaxis: { min: 0, forceNiceScale: true, decimalsInFloat: 0, tickAmount: 4, labels: { minWidth: 22, formatter: (value) => String(Math.round(value)) } },
         tooltip: {
+            shared: false,
+            intersect: false,
+            theme: "light",
             y: {
                 formatter: (value) => formatScanCount(t, value),
             },
         },
+        responsive: [{ breakpoint: 640, options: {
+            plotOptions: { bar: { columnWidth: hourlyAxis ? "42%" : "48%" } },
+            xaxis: { labels: { style: { fontSize: "10px" } } },
+            tooltip: { fixed: { enabled: true, position: "topRight", offsetX: -8, offsetY: 8 } },
+        } }],
     });
     const deviceOptions = {
-        chart: { toolbar: { show: false }, fontFamily: "Inter, sans-serif" },
+        chart: { toolbar: { show: false }, parentHeightOffset: 0, fontFamily: "Inter, sans-serif" },
         labels: deviceLabels,
-        colors: ["#E6C87A", "#0B1120", "#94A3B8", "#CBD5E1"],
-        legend: { position: "bottom" },
-        dataLabels: { enabled: total > 0 },
+        colors: deviceColors,
+        legend: { show: false },
+        dataLabels: { enabled: false },
         stroke: { colors: ["#fff"], width: 3 },
+        tooltip: { y: { formatter: (value) => formatScanCount(t, value) } },
         noData: { text: t("statistics.empty") },
         plotOptions: {
             pie: {
                 donut: {
                     size: "72%",
-                    labels: {
-                        show: true,
-                        name: { show: true, offsetY: 18 },
-                        value: { show: false },
-                        total: {
-                            show: true,
-                            showAlways: true,
-                            label: leadingDevice ? t(`statistics.device_${leadingDevice.category}`) : t("statistics.devices"),
-                            formatter: () => `${leadingDevicePercent}%`,
-                        },
-                    },
+                    labels: { show: false },
                 },
             },
         },
@@ -215,13 +227,13 @@ export default function StatisticsIndex({
                 <div className="mt-5 grid gap-5 xl:grid-cols-2">
                     <ChartCard
                         title={t("statistics.weekday")}
-                        empty={false}
+                        empty={total === 0}
                         t={t}
                     >
                         <ReactApexChart
                             type="bar"
                             height={300}
-                            options={baseBar(weekdayLabels)}
+                            options={baseBar(weekdayLabels, false, setSelectedWeekday)}
                             series={[
                                 {
                                     name: t("dashboard.scans"),
@@ -229,10 +241,11 @@ export default function StatisticsIndex({
                                 },
                             ]}
                         />
+                        {selectedWeekday !== null && <p className="mt-1 text-center text-sm font-semibold text-slate-600" role="status">{weekdayLabels[selectedWeekday]}: <span className="text-[#0B1120]">{formatScanCount(t, weekday[selectedWeekday].total)}</span></p>}
                     </ChartCard>
                     <ChartCard
                         title={t("statistics.hour")}
-                        empty={false}
+                        empty={total === 0}
                         t={t}
                     >
                         <ReactApexChart
@@ -242,7 +255,7 @@ export default function StatisticsIndex({
                                 hourly.map(
                                     (item) =>
                                         `${String(item.hour).padStart(2, "0")}h`,
-                                ), true,
+                                ), true, setSelectedHour,
                             )}
                             series={[
                                 {
@@ -251,42 +264,56 @@ export default function StatisticsIndex({
                                 },
                             ]}
                         />
+                        {selectedHour !== null && <p className="mt-1 text-center text-sm font-semibold text-slate-600" role="status">{String(hourly[selectedHour].hour).padStart(2, "0")}h: <span className="text-[#0B1120]">{formatScanCount(t, hourly[selectedHour].total)}</span></p>}
                     </ChartCard>
                 </div>
-                <div className="mt-5 grid gap-5 xl:grid-cols-3">
+                <div className="mt-5 grid gap-5 xl:grid-cols-2">
                     <ChartCard
                         title={t("statistics.devices")}
                         empty={deviceTotal === 0}
                         t={t}
                     >
-                        <ReactApexChart
+                        <div className="relative mx-auto max-w-[320px]"><ReactApexChart
                             type="donut"
-                            height={310}
+                            height={280}
                             options={deviceOptions}
-                            series={devices.map((item) => item.total)}
-                        />
+                            series={devices.map((item) => Number(item.total))}
+                        /><div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center" aria-hidden="true">
+                            <span className="text-2xl font-black text-[#0B1120]">{leadingDevicePercent}%</span>
+                            <span className="mt-1 max-w-28 text-xs font-semibold text-slate-500">{leadingDevice && t(`statistics.device_${leadingDevice.category}`)}</span>
+                        </div></div>
+                        <ul className="mt-3 space-y-2" aria-label={t("statistics.devices")}>
+                            {devices.filter((item) => Number(item.total) > 0).map((item) => {
+                                const index = devices.findIndex((device) => device.category === item.category);
+                                const percent = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(Number(item.total) / deviceTotal * 100);
+                                return <li key={item.category} className="flex items-center justify-between gap-3 text-sm">
+                                    <span className="flex min-w-0 items-center gap-2 font-semibold text-slate-700"><span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: deviceColors[index] }} aria-hidden="true" />{t(`statistics.device_${item.category}`)}</span>
+                                    <span className="shrink-0 tabular-nums text-slate-600">{percent}% · {Number(item.total).toLocaleString(locale)}</span>
+                                </li>;
+                            })}
+                        </ul>
                     </ChartCard>
                     <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
                         <h2 className="text-lg font-black text-[#0B1120]">
                             {t("statistics.countries")}
                         </h2>
                         {countries.length ? (
-                            <div className="mt-5 space-y-3">
+                            <div className="mt-5 space-y-4">
                                 {countries.map((item) => (
-                                    <div
-                                        key={item.country}
-                                        className="flex items-center justify-between rounded-[10px] bg-slate-50 px-4 py-3"
-                                    >
-                                        <span className="text-sm font-bold text-slate-700">
+                                    <div key={item.country}>
+                                        <div className="flex items-center justify-between gap-3 text-sm">
+                                            <span className="min-w-0 break-words font-bold text-slate-700">
                                             {countryName(
                                                 item.country,
                                                 locale,
                                                 t("statistics.country_unknown"),
                                             )}
-                                        </span>
-                                        <span className="rounded-lg bg-[#FBF7EC] px-3 py-1 text-sm font-black text-[#8F6D1E]">
-                                            {item.total}
-                                        </span>
+                                            </span>
+                                            <span className="shrink-0 tabular-nums font-black text-[#0B1120]">{Number(item.total).toLocaleString(locale)}</span>
+                                        </div>
+                                        <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${countryName(item.country, locale, t("statistics.country_unknown"))}: ${formatScanCount(t, Number(item.total))}`}>
+                                            <div className="h-full rounded-full bg-[#E6C87A]" style={{ width: `${Number(item.total) / largestCountryTotal * 100}%` }} />
+                                        </div>
                                     </div>
                                 ))}
                             </div>
@@ -335,7 +362,7 @@ function Stat({ value, label, detail }) {
 }
 function ChartCard({ title, empty, t, children }) {
     return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
             <h2 className="text-lg font-black text-[#0B1120]">{title}</h2>
             {empty ? <Empty t={t} /> : <div className="mt-3">{children}</div>}
         </section>
