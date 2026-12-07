@@ -72,6 +72,26 @@ class TutorialVideoManagementTest extends TestCase
         $this->post('/admin/tutorial-videos/es', ['video' => $this->mp4()])->assertNotFound();
     }
 
+    public function test_webm_upload_replaces_mp4_and_can_be_removed(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->post('/admin/tutorial-videos/en', ['video' => $this->mp4()])->assertSessionHasNoErrors();
+        $old = SystemSetting::valueFor('tutorial_video_en');
+
+        $webm = new UploadedFile(dirname(__DIR__).'/Fixtures/video/sample.webm', 'tutorial.webm', 'video/webm', null, true);
+        $this->post('/admin/tutorial-videos/en', ['video' => $webm])->assertSessionHasNoErrors();
+
+        $path = SystemSetting::valueFor('tutorial_video_en');
+        $this->assertStringEndsWith('.webm', $path);
+        Storage::disk('public')->assertMissing($old);
+        Storage::disk('public')->assertExists($path);
+        $this->assertStringContainsString($path, app(TutorialMedia::class)->forLocale('en')['videoUrl']);
+
+        $this->delete('/admin/tutorial-videos/en')->assertSessionHasNoErrors();
+        Storage::disk('public')->assertMissing($path);
+    }
+
     public function test_unactivated_nfc_url_serves_the_selected_language_and_latest_upload(): void
     {
         Storage::fake('public');

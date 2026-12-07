@@ -34,16 +34,24 @@ class TutorialVideoController extends Controller
     public function store(Request $request, string $locale): RedirectResponse
     {
         abort_unless(in_array($locale, ['en', 'fr'], true), 404);
-        $request->validate(['video' => ['required', 'file', 'max:'.self::MAX_KB, 'mimes:mp4', 'mimetypes:video/mp4,application/mp4']]);
+        $request->validate(['video' => ['required', 'file', 'max:'.self::MAX_KB]]);
 
         $video = $request->file('video');
+        $extension = strtolower($video->getClientOriginalExtension());
         $handle = fopen($video->getRealPath(), 'rb');
         $header = $handle ? fread($handle, 12) : false;
         if ($handle) {
             fclose($handle);
         }
-        if (! is_string($header) || strlen($header) < 12 || substr($header, 4, 4) !== 'ftyp') {
-            throw ValidationException::withMessages(['video' => __('ui.tutorial_video.invalid_mp4')]);
+        $valid = is_string($header) && match ($extension) {
+            'mp4', 'm4v' => strlen($header) >= 12 && substr($header, 4, 4) === 'ftyp'
+                && in_array($video->getMimeType(), ['video/mp4', 'application/mp4', 'video/x-m4v'], true),
+            'webm' => str_starts_with($header, "\x1A\x45\xDF\xA3") && $video->getMimeType() === 'video/webm',
+            'ogv' => str_starts_with($header, 'OggS') && $video->getMimeType() === 'video/ogg',
+            default => false,
+        };
+        if (! $valid) {
+            throw ValidationException::withMessages(['video' => __('ui.tutorial_video.invalid_video')]);
         }
 
         $free = @disk_free_space(storage_path('app/public'));
@@ -51,7 +59,7 @@ class TutorialVideoController extends Controller
             throw ValidationException::withMessages(['video' => __('ui.tutorial_video.no_space')]);
         }
 
-        $path = "tutorials/{$locale}/".bin2hex(random_bytes(16)).'.mp4';
+        $path = "tutorials/{$locale}/".bin2hex(random_bytes(16)).'.'.$extension;
         if (! Storage::disk('public')->putFileAs("tutorials/{$locale}", $video, basename($path))) {
             throw ValidationException::withMessages(['video' => __('ui.tutorial_video.store_failed')]);
         }
@@ -68,7 +76,7 @@ class TutorialVideoController extends Controller
             throw $exception;
         }
 
-        if (is_string($old) && preg_match('#^tutorials/(en|fr)/[a-f0-9]{32}\.mp4$#', $old)) {
+        if (is_string($old) && preg_match('#^tutorials/(en|fr)/[a-f0-9]{32}\.(mp4|m4v|webm|ogv)$#', $old)) {
             Storage::disk('public')->delete($old);
         }
         app(AdminAudit::class)->record($request, 'tutorial.video_uploaded', null, ['locale' => $locale]);

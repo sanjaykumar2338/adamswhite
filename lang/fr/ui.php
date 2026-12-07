@@ -12,7 +12,7 @@ return [
         'whatsapp_url' => 'Saisissez un numéro WhatsApp international valide ou une URL HTTPS WhatsApp approuvée.',
     ],
     'tutorial_video' => [
-        'invalid_mp4' => 'Ce fichier n’est pas une vidéo MP4 valide.',
+        'invalid_video' => 'Choisissez une vidéo MP4, M4V, WebM ou Ogg valide.',
         'no_space' => 'L’espace de stockage du serveur est insuffisant. La vidéo actuelle a été conservée.',
         'store_failed' => 'La vidéo n’a pas pu être enregistrée. La vidéo actuelle a été conservée.',
         'uploaded' => 'La vidéo tutorielle a été téléversée.',

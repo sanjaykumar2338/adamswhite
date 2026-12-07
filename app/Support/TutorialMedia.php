@@ -41,7 +41,7 @@ class TutorialMedia
         return [
             'videoUrl' => $fallback,
             'videoType' => $fallback
-                ? (preg_match('/\.(mp4|webm)(?:\?.*)?$/i', $fallback) ? 'file' : 'embed')
+                ? (preg_match('/\.(mp4|m4v|webm|ogv)(?:\?.*)?$/i', $fallback) ? 'file' : 'embed')
                 : null,
             'posterUrl' => null,
         ];
@@ -56,7 +56,7 @@ class TutorialMedia
         $stored = SystemSetting::valueFor("tutorial_video_{$locale}");
 
         return is_string($stored)
-            && preg_match("#^tutorials/{$locale}/[a-f0-9]{32}\\.mp4$#", $stored)
+            && preg_match("#^tutorials/{$locale}/[a-f0-9]{32}\\.(mp4|m4v|webm|ogv)$#", $stored)
             && Storage::disk('public')->exists($stored)
                 ? $stored
                 : null;
