@@ -1,6 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { useTranslation } from '@/i18n';
-import { Head, useForm, usePage } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 
 export default function TutorialVideos({ videos, uploaded, maxUploadMb, serverUploadMb, freeStorageMb }) {
@@ -28,38 +28,49 @@ export default function TutorialVideos({ videos, uploaded, maxUploadMb, serverUp
 }
 
 function VideoUpload({ locale, media, hasUpload, limit, t }) {
-    const form = useForm({ video: null });
     const removal = useForm({});
     const input = useRef(null);
     const [clientError, setClientError] = useState('');
+    const [serverError, setServerError] = useState('');
     const [preview, setPreview] = useState(null);
+    const [uploading, setUploading] = useState(false);
+    const [progress, setProgress] = useState(null);
     const select = (event) => {
         const file = event.target.files?.[0] || null;
         if (preview) URL.revokeObjectURL(preview);
         setPreview(null);
-        form.clearErrors();
-        form.setData('video', null);
         setClientError('');
+        setServerError('');
         if (!file) return;
         if (!/\.(mp4|m4v|webm|ogv)$/i.test(file.name)) {
             setClientError(t('tutorial_video.invalid_type'));
-        } else if (file.size > limit * 1048576) {
-            setClientError(t('tutorial_video.too_large', { limit }));
-        } else {
-            form.setData('video', file);
-            setPreview(URL.createObjectURL(file));
+            event.target.value = '';
+            return;
         }
-    };
-    const submit = (event) => {
-        event.preventDefault();
-        if (!form.data.video || clientError) return;
-        form.post(route('admin.tutorial-videos.store', locale), {
+        if (file.size > limit * 1048576) {
+            setClientError(t('tutorial_video.too_large', { limit }));
+            event.target.value = '';
+            return;
+        }
+        const url = URL.createObjectURL(file);
+        setPreview(url);
+        setUploading(true);
+        router.post(route('admin.tutorial-videos.store', locale), { video: file }, {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => {
-                if (preview) URL.revokeObjectURL(preview);
+            onProgress: (event) => setProgress(event.percentage),
+            onError: (errors) => {
+                setServerError(errors.video || t('tutorial_video.upload_failed'));
+                URL.revokeObjectURL(url);
                 setPreview(null);
-                form.reset();
+            },
+            onSuccess: () => {
+                URL.revokeObjectURL(url);
+                setPreview(null);
+            },
+            onFinish: () => {
+                setUploading(false);
+                setProgress(null);
                 if (input.current) input.current.value = '';
             },
         });
@@ -81,13 +92,12 @@ function VideoUpload({ locale, media, hasUpload, limit, t }) {
                     : <div className="flex h-full items-center justify-center px-5 text-center text-sm text-slate-300">{t('tutorial_video.no_video')}</div>}
         </div>
         <p className="mt-3 text-xs font-semibold text-slate-500">{preview ? t('tutorial_video.selected_preview') : media.videoUrl ? t('tutorial_video.current_preview') : t('tutorial_video.fallback')}</p>
-        <form onSubmit={submit} className="mt-5">
+        <div className="mt-5">
             <label htmlFor={`video-${locale}`} className="block text-sm font-bold text-[#0B132B]">{t('tutorial_video.choose')}</label>
-            <input ref={input} id={`video-${locale}`} type="file" accept="video/mp4,video/x-m4v,video/webm,video/ogg,.mp4,.m4v,.webm,.ogv" onChange={select} className="premium-input tutorial-file-input mt-2 w-full text-sm" />
-            {(clientError || form.errors.video) && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{clientError || form.errors.video}</p>}
-            {form.progress && <div className="mt-4" role="status"><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#C8A545]" style={{ width: `${form.progress.percentage}%` }} /></div><p className="mt-1 text-xs font-bold text-slate-600">{t('tutorial_video.progress', { percent: form.progress.percentage })}</p></div>}
-            <button type="submit" disabled={!form.data.video || form.processing || !!clientError || limit < 1} className="gold-button mt-5 rounded-xl px-6 py-3 text-sm font-black disabled:opacity-50">{form.processing ? t('tutorial_video.uploading') : media.videoUrl ? t('tutorial_video.replace') : t('tutorial_video.upload')}</button>
-        </form>
-        {hasUpload && <button type="button" onClick={remove} disabled={form.processing || removal.processing} className="mt-4 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-black text-red-700 transition hover:border-red-400 hover:bg-red-100 disabled:opacity-50">{removal.processing ? t('tutorial_video.removing') : t('tutorial_video.remove')}</button>}
+            <input ref={input} id={`video-${locale}`} type="file" accept="video/mp4,video/x-m4v,video/webm,video/ogg,.mp4,.m4v,.webm,.ogv" onChange={select} disabled={uploading || removal.processing || limit < 1} className="premium-input tutorial-file-input mt-2 w-full text-sm disabled:opacity-50" />
+            {(clientError || serverError) && <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{clientError || serverError}</p>}
+            {uploading && <div className="mt-4" role="status"><div className="h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full bg-[#C8A545]" style={{ width: `${progress ?? 0}%` }} /></div><p className="mt-1 text-xs font-bold text-slate-600">{progress === null ? t('tutorial_video.uploading') : t('tutorial_video.progress', { percent: progress })}</p></div>}
+        </div>
+        {hasUpload && <button type="button" onClick={remove} disabled={uploading || removal.processing} className="mt-4 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-black text-red-700 transition hover:border-red-400 hover:bg-red-100 disabled:opacity-50">{removal.processing ? t('tutorial_video.removing') : t('tutorial_video.remove')}</button>}
     </section>;
 }
